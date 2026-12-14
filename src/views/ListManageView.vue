@@ -10,6 +10,7 @@ import { getPluralForm } from '@/utils/plural'
 import { extractUrl } from '@/utils/url'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useToast } from '@/composables/useToast'
+import { usePageMeta } from '@/composables/usePageMeta'
 import ShareListModal from '@/components/ShareListModal.vue'
 
 const { t, locale } = useI18n()
@@ -19,6 +20,16 @@ const listStore = useListStore()
 const authStore = useAuthStore()
 const toast = useToast()
 const listId = computed(() => (route.params.listId as string) || '')
+
+usePageMeta(
+  computed(() => {
+    if (listStore.currentList?.name) {
+      return listStore.currentList.name
+    }
+    return null
+  }),
+  computed(() => listStore.currentList?.description || null)
+)
 
 const showShareModal = ref(false)
 const redirectedFromPublic = ref(route.query.fromPublic === '1')

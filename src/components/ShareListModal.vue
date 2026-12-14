@@ -20,7 +20,13 @@ useFocusTrap(ref(true), {
   onEscape: () => emit('close')
 })
 
-const shareUrl = computed(() => `${window.location.origin}${import.meta.env.BASE_URL}lists/${props.listId}`)
+const shareUrl = computed(() => {
+  const customShareBase = (import.meta.env.VITE_SHARE_BASE_URL as string | undefined)?.trim()
+  if (customShareBase) {
+    return `${customShareBase.replace(/\/+$/, '')}/lists/${props.listId}`
+  }
+  return `${window.location.origin}${import.meta.env.BASE_URL}lists/${props.listId}`
+})
 const canNativeShare = typeof navigator !== 'undefined' && !!navigator.share
 
 const isCopied = ref(false)

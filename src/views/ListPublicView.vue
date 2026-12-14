@@ -10,6 +10,7 @@ import { getPluralForm } from '@/utils/plural'
 import { extractUrl } from '@/utils/url'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useToast } from '@/composables/useToast'
+import { usePageMeta } from '@/composables/usePageMeta'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -18,6 +19,16 @@ const claimStore = useClaimStore()
 const authStore = useAuthStore()
 const toast = useToast()
 const listId = computed(() => (route.params.listId as string) || '')
+
+usePageMeta(
+  computed(() => {
+    if (claimStore.currentPublicList?.name) {
+      return t('shareModal.shareTitle', { name: claimStore.currentPublicList.name })
+    }
+    return null
+  }),
+  computed(() => claimStore.currentPublicList?.description || null)
+)
 
 const isCheckingOwnership = ref(true)
 const isNotFound = ref(false)
