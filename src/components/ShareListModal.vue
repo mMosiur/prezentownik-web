@@ -199,19 +199,6 @@ function selectInput(event: FocusEvent) {
                 </svg>
                 <span>{{ t('shareModal.email') }}</span>
               </a>
-
-              <a
-                :href="shareUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-outline share-channel-btn btn-preview"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-                <span>{{ t('shareModal.previewAsGuest') }}</span>
-              </a>
             </div>
           </div>
 
