@@ -1563,6 +1563,7 @@ const itemsCountLabel = computed(() => {
   font-size: 0.92rem;
   color: var(--color-text-muted);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .btn-item-url {

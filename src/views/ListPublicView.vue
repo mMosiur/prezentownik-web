@@ -1108,7 +1108,7 @@ function getProgress(item: PublicItem) {
 
 .item-info {
   flex: 1;
-  min-width: 260px;
+  min-width: min(260px, 100%);
 }
 
 .item-title-row {
@@ -1139,6 +1139,7 @@ function getProgress(item: PublicItem) {
   font-size: 0.94rem;
   color: var(--color-text-muted);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .btn-store-link {
@@ -1383,6 +1384,10 @@ function getProgress(item: PublicItem) {
   .item-body {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .item-info {
+    min-width: 0;
   }
 
   .item-actions {
