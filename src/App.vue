@@ -7,6 +7,7 @@ import { useClaimStore } from '@/stores/claim'
 import { useVersionStore } from '@/stores/version'
 import { useLanguage } from '@/composables/useLanguage'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useFocusTrap } from '@/composables/useFocusTrap'
 import ToastContainer from '@/components/ToastContainer.vue'
 
 const { t } = useI18n()
@@ -15,11 +16,35 @@ const claimStore = useClaimStore()
 const versionStore = useVersionStore()
 const route = useRoute()
 const { currentLang, changeLanguage, supportedLanguages } = useLanguage()
+const displayNameInput = ref('')
+const displayNameError = ref('')
+const isSavingDisplayName = ref(false)
+const requiresDisplayName = computed(() => Boolean(authStore.user && !authStore.user.displayName?.trim()))
+
+useFocusTrap(() => requiresDisplayName.value, { onEscape: () => {} })
 
 const iconUrl = `${import.meta.env.BASE_URL}favicon.svg`
 
 async function retryClaimAdoption() {
   await claimStore.adoptStoredClaims()
+}
+
+async function saveRequiredDisplayName() {
+  const displayName = displayNameInput.value.trim()
+  if (!displayName) {
+    displayNameError.value = t('app.displayNameModal.required')
+    return
+  }
+
+  displayNameError.value = ''
+  isSavingDisplayName.value = true
+  try {
+    await authStore.updateUser({ displayName })
+  } catch {
+    displayNameError.value = t('app.displayNameModal.failed')
+  } finally {
+    isSavingDisplayName.value = false
+  }
 }
 
 const isMobileMenuOpen = ref(false)
@@ -333,6 +358,59 @@ onUnmounted(() => {
   </footer>
 
   <ToastContainer />
+
+  <Teleport to="body">
+    <Transition name="modal-fade">
+      <div v-if="requiresDisplayName" class="modal-overlay">
+        <form
+          class="modal card card-elevated"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="required-display-name-title"
+          @submit.prevent="saveRequiredDisplayName"
+        >
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="modal-title-icon" aria-hidden="true">👋</span>
+              <h2 id="required-display-name-title">{{ t('app.displayNameModal.title') }}</h2>
+            </div>
+          </div>
+
+          <p class="confirm-message">{{ t('app.displayNameModal.hint') }}</p>
+
+          <div class="form-group mt-1" :class="{ 'has-error': !!displayNameError }">
+            <label for="required-display-name">
+              {{ t('app.displayNameModal.inputLabel') }} <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="required-display-name"
+              v-model="displayNameInput"
+              type="text"
+              name="displayName"
+              autocomplete="name"
+              :placeholder="t('app.displayNameModal.inputPlaceholder')"
+              required
+              maxlength="64"
+              :disabled="isSavingDisplayName"
+              :aria-invalid="!!displayNameError"
+              :aria-describedby="displayNameError ? 'required-display-name-error' : undefined"
+              @input="displayNameError = ''"
+            />
+          </div>
+          <p v-if="displayNameError" id="required-display-name-error" class="field-error-msg" role="alert">
+            {{ displayNameError }}
+          </p>
+
+          <div class="modal-actions">
+            <button type="submit" class="btn" :disabled="isSavingDisplayName" :aria-busy="isSavingDisplayName">
+              <span v-if="isSavingDisplayName" class="spinner spinner-sm" aria-hidden="true"></span>
+              {{ isSavingDisplayName ? t('common.actions.saving') : t('common.actions.save') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>

@@ -11,7 +11,7 @@ export interface UserInfo {
 }
 
 export type LoginRequest = components['schemas']['LoginRequest']
-export type RegisterRequest = components['schemas']['RegisterRequest']
+export type SignUpRequest = components['schemas']['SignUpRequest']
 export type UpdateUserInfoRequest = components['schemas']['UpdateUserInfoRequest']
 export type ResendConfirmationEmailRequest = components['schemas']['ResendConfirmationEmailRequest']
 export type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest']
@@ -92,8 +92,8 @@ export const useAuthStore = defineStore('auth', () => {
     await fetchUser()
   }
 
-  async function register(data: RegisterRequest) {
-    await client.post('/auth/register', data)
+  async function register(data: SignUpRequest) {
+    await client.post('/auth/signup', data)
   }
 
   async function confirmEmail(userId: string, code: string, changedEmail?: string) {

@@ -66,6 +66,7 @@ function getSignInResultMessage(detail: string): { message: string; code: string
  * under the correct input instead of only in the general error banner.
  */
 export const identityErrorCodeToField: Record<string, string> = {
+  displayname: 'displayName',
   duplicateusername: 'email',
   duplicateemail: 'email',
   invalidusername: 'email',

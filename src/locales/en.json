@@ -91,6 +91,7 @@
       "alreadyHaveAccount": "Already have an account?",
       "confirmPasswordPlaceholder": "Repeat password",
       "confirmPasswordRequired": "Please confirm your password.",
+      "displayNameRequired": "Please enter a display name.",
       "displayNameHelp": "Your name or nickname visible to people visiting your lists.",
       "displayNamePlaceholder": "e.g. Jane Doe",
       "emailInvalid": "Please enter a valid email address.",

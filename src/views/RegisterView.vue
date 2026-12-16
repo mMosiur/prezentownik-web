@@ -10,6 +10,7 @@ const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 
+const displayName = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -35,8 +36,15 @@ function validateForm(): boolean {
 
   const trimmedEmail = email.value.trim()
   email.value = trimmedEmail
+  const trimmedDisplayName = displayName.value.trim()
+  displayName.value = trimmedDisplayName
 
   let isValid = true
+
+  if (!trimmedDisplayName) {
+    fieldErrors.value.displayName = t('auth.register.displayNameRequired')
+    isValid = false
+  }
 
   if (!trimmedEmail) {
     fieldErrors.value.email = t('auth.register.emailRequired')
@@ -80,7 +88,8 @@ async function handleSubmit() {
   fieldErrors.value = {}
 
   try {
-    await authStore.register({ 
+    await authStore.register({
+      displayName: displayName.value,
       email: email.value, 
       password: password.value
     })
@@ -97,7 +106,7 @@ async function handleSubmit() {
     generalError.value = parsed.message
     if (parsed.fieldErrors && Object.keys(parsed.fieldErrors).length > 0) {
       fieldErrors.value = { ...parsed.fieldErrors }
-      const hasMatchingFieldError = !!(fieldErrors.value.email || fieldErrors.value.password || fieldErrors.value.confirmPassword)
+      const hasMatchingFieldError = !!(fieldErrors.value.displayName || fieldErrors.value.email || fieldErrors.value.password || fieldErrors.value.confirmPassword)
       if (!hasMatchingFieldError && !generalError.value) {
         generalError.value = Object.values(parsed.fieldErrors)[0] || t('auth.register.failedDefault')
       }
@@ -149,6 +158,38 @@ async function handleSubmit() {
       </div>
 
       <form @submit.prevent="handleSubmit" class="auth-form mt-2" novalidate>
+        <!-- Display name field -->
+        <div class="form-group" :class="{ 'has-error': !!fieldErrors.displayName }">
+          <label for="register-display-name">
+            {{ t('common.labels.displayName') }} <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="register-display-name"
+            v-model="displayName"
+            type="text"
+            name="displayName"
+            autocomplete="name"
+            :placeholder="t('auth.register.displayNamePlaceholder')"
+            required
+            maxlength="64"
+            :disabled="isSubmitting"
+            :aria-invalid="!!fieldErrors.displayName"
+            :aria-describedby="fieldErrors.displayName ? 'register-display-name-error' : 'register-display-name-help'"
+            @input="clearFieldError('displayName')"
+          />
+          <p
+            v-if="fieldErrors.displayName"
+            id="register-display-name-error"
+            class="field-error-msg"
+            role="alert"
+          >
+            {{ fieldErrors.displayName }}
+          </p>
+          <p v-else id="register-display-name-help" class="field-hint">
+            {{ t('auth.register.displayNameHelp') }}
+          </p>
+        </div>
+
         <!-- Email field -->
         <div class="form-group" :class="{ 'has-error': !!fieldErrors.email }">
           <label for="register-email">

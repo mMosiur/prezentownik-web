@@ -91,6 +91,7 @@
       "alreadyHaveAccount": "Masz już konto?",
       "confirmPasswordPlaceholder": "Powtórz hasło",
       "confirmPasswordRequired": "Potwierdź hasło.",
+      "displayNameRequired": "Podaj nazwę wyświetlaną.",
       "displayNameHelp": "Twoje imię lub pseudonim, który zobaczą osoby odwiedzające Twoje listy.",
       "displayNamePlaceholder": "Np. Jan Kowalski",
       "emailInvalid": "Wprowadź prawidłowy format adresu e-mail.",
